@@ -1,0 +1,98 @@
+# Snakefile_demo
+# Demonstration pipeline: download genome → annotate with Prokka → annotate with Bakta
+#
+# This Snakefile demonstrates the core pixi pattern:
+# each rule calls pixi run -e <environment> <tool> — the same pattern used
+# in taxonomy_bundle's 4 production Snakefiles across 17 environments.
+#
+# Database paths are handled automatically:
+# - Prokka: .pixi/envs/env-prokka/db/ is a symlink to databases/prokka/
+#   No --dbdir flag needed — prokka finds its database automatically.
+# - Bakta: BAKTA_DB is set by [activation.env] in pixi.toml
+#   pixi sets it before every bakta command automatically.
+#
+# Prerequisites before running:
+#   pixi run -e env-prokka download-prokka-db   # once per machine
+#   pixi run -e env-bakta  download-bakta-db    # once per machine
+#
+# Clean outputs before running if Option A was run first:
+#   rm -f ecoli_k12.fna ecoli_k12.zip
+#   rm -rf ncbi_dataset/ results/prokka/ results/bakta/
+#
+# Run with: pixi run -e env-snakemake run-pipeline
+
+# ── Configuration ─────────────────────────────────────────────────────────────
+GENOME    = "ecoli_k12.fna"
+ACCESSION = "GCF_000005845.2"
+
+# ── Target rule ───────────────────────────────────────────────────────────────
+rule all:
+    input:
+        "results/prokka/ecoli_k12.gff",
+        "results/bakta/ecoli_k12.gff3"
+    message:
+        "Pipeline complete. Results in results/prokka/ and results/bakta/"
+
+# ── Rule 1: Download genome ───────────────────────────────────────────────────
+rule download_genome:
+    output:
+        GENOME
+    message:
+        "Downloading E. coli K-12 MG1655 from NCBI..."
+    shell:
+        """
+        pixi run -e env-datasets datasets download genome accession {ACCESSION} \
+            --include genome \
+            --filename ecoli_k12.zip
+        unzip -o ecoli_k12.zip -x README.md
+        cp ncbi_dataset/data/{ACCESSION}/*.fna {output}
+        echo "Downloaded: {output}"
+        """
+
+# ── Rule 2: Prokka annotation ─────────────────────────────────────────────────
+# pixi run -e env-prokka activates the env-prokka environment.
+# .pixi/envs/env-prokka/db/ is a symlink to databases/prokka/ created by
+# download-prokka-db — so prokka finds its database automatically.
+# No --dbdir flag needed. Same pattern as taxonomy_bundle env-pan.
+rule run_prokka:
+    input:
+        GENOME
+    output:
+        "results/prokka/ecoli_k12.gff"
+    threads: 4
+    message:
+        "Annotating with Prokka (env-prokka, Python 3.10, Prokka 1.15.6)..."
+    shell:
+        """
+        mkdir -p results/prokka
+        pixi run -e env-prokka prokka {input} \
+            --outdir results/prokka \
+            --prefix ecoli_k12 \
+            --force \
+            --cpus {threads}
+        """
+
+# ── Rule 3: Bakta annotation ──────────────────────────────────────────────────
+# pixi run -e env-bakta activates the env-bakta environment and sets
+# BAKTA_DB=$PIXI_PROJECT_ROOT/databases/bakta/db-light via [activation.env].
+# The --db flag is passed explicitly here for clarity — in production use
+# you can omit it and rely entirely on BAKTA_DB.
+rule run_bakta:
+    input:
+        GENOME
+    output:
+        "results/bakta/ecoli_k12.gff3"
+    threads: 4
+    message:
+        "Annotating with Bakta (env-bakta, Python 3.12, Bakta 1.12.0)..."
+    shell:
+        """
+        mkdir -p results/bakta
+        pixi run -e env-bakta bakta --db databases/bakta/db-light \
+            --output results/bakta \
+            --prefix ecoli_k12 \
+            --compliant \
+            --force \
+            --threads {threads} \
+            {input}
+        """
