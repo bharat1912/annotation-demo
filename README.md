@@ -7,8 +7,10 @@ own computer, so it works from Windows, Mac or Linux.
 
 You need a web browser and a free GitHub account.
 
-1. On the repository page, click the green **Code** button, then the
-   **Codespaces** tab, then **Create codespace on main**.
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/bharat1912/annotation-demo?quickstart=1)
+
+1. Click the button above and sign in to GitHub. Then click the green button to
+   create your own codespace. Keep the settings as they are.
 2. Wait for the setup to finish. It takes a few minutes the first time.
 3. Open a new terminal (menu > Terminal > New Terminal) and run these two commands:
 
@@ -41,8 +43,12 @@ A yellow line that starts with `WARN the lock file` is harmless.
 4. Open `results/prokka/ecoli_k12.tsv`. There is one row for each gene, with its
    name, length and product. Look up a gene you know, such as *lacZ*.
 
-When you have finished, delete the codespace at https://github.com/codespaces so
-that it does not use up your free monthly allowance.
+**Coming back another day?** Click the same button. It offers to resume the
+codespace you already have, with your files still there.
+
+**Finished?** Delete the codespace at https://github.com/codespaces so that it does
+not use up your free monthly allowance. That page lists only your own codespaces,
+so it is empty until you create one.
 
 ## Are you ready to use your own Linux computer?
 
