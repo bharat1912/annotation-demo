@@ -57,6 +57,7 @@ barrnap = "==1.10.6"
 [feature.prokka-stack.tasks]
 download-prokka-db = { cmd = "bash scripts/setup_prokka_db.sh", description = "Copy bundled Prokka database to databases/prokka/ and link to environment (safe to repeat)" }
 run-prokka = { cmd = "prokka ecoli_k12.fna --outdir results/prokka --prefix ecoli_k12 --cpus 4 --force", description = "Annotate E. coli genome with Prokka" }
+annotate = { cmd = "python scripts/annotate.py", description = "Annotate with Prokka, showing only the main steps" }
 
 # ── BAKTA environment ─────────────────────────────────────────────────────────
 # Python 3.12 + Bakta 1.12.0 confirmed working (taxonomy_bundle env-a)

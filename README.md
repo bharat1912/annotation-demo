@@ -17,12 +17,26 @@ You need a web browser and a free GitHub account.
 pixi run -e env-datasets download-genome
 
 # Find and name its genes
-pixi run -e env-prokka run-prokka
+pixi run -e env-prokka annotate
 ```
 
-The second command took 7 to 8 minutes when tested in a codespace. It prints a
-lot of technical text and may seem to stop for several minutes. That is normal.
-It has finished when you see `Annotation finished successfully`.
+The second command takes about 8 minutes in a codespace. It shows five steps in
+plain words, then checks the result. It looks like this (numbers will vary):
+
+```text
+[1 of 5] Reading the genome
+[2 of 5] Finding RNA genes
+[3 of 5] Finding protein genes
+[4 of 5] Naming the protein genes. This is the longest step.
+         Still working. 1 min so far.
+[5 of 5] Writing the results
+
+Quick checks
+  OK     rRNA genes found: 22
+```
+
+You will see the same steps if you later run the demo on your own computer.
+A yellow line that starts with `WARN the lock file` is harmless.
 
 4. Open `results/prokka/ecoli_k12.tsv`. There is one row for each gene, with its
    name, length and product. Look up a gene you know, such as *lacZ*.
@@ -297,6 +311,9 @@ ls -lh ecoli_k12.fna
 # Takes from under a minute to several minutes, depending on your CPU cores
 pixi run -e env-prokka run-prokka
 ```
+
+This shows Prokka's full technical output. To see only the main steps, use
+`pixi run -e env-prokka annotate` instead. Both give the same results.
 
 Verify:
 ```bash
