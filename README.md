@@ -643,6 +643,39 @@ and define a download task in `[feature.X.tasks]`.
 
 ---
 
+## Known issue: Prokka results with no rRNA genes
+
+**In short:** if a Prokka summary has no `rRNA` line, check the version of
+`barrnap`. Every bacterium has rRNA genes, so none means that something failed.
+
+Prokka uses a helper program, `barrnap`, to find rRNA genes. The Bioconda package
+of `barrnap` 1.10.5 was published without its search models. Prokka then reports
+`Found 0 rRNAs`, but still ends with `Annotation finished successfully`.
+
+Results for *E. coli* K-12 with this demo (Prokka 1.15.6, December 2026):
+
+| | barrnap 1.10.5 | barrnap 1.10.6 |
+|---|---|---|
+| rRNA | 0 | 22 |
+| CDS | 4315 | 4305 |
+| tRNA | 88 | 88 |
+| tmRNA | 1 | 1 |
+
+The ten extra CDS were false. Prokka removes predicted proteins that overlap rRNA
+genes, and it could not do so when the rRNA genes were missing.
+
+**Fix:** this project pins `barrnap` 1.10.6 in `pixi.toml`. If you copied the
+project earlier, run `git pull` and then run Prokka again.
+
+**Check older Prokka results:** this lists the rRNA count in every Prokka log
+under the current folder. Annotate again any genome that shows 0.
+
+```bash
+grep -r --include="*.log" "Found .* rRNAs" .
+```
+
+---
+
 ## 9. Citations
 
 If you use Prokka in your work please cite:
