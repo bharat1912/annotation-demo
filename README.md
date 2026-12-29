@@ -276,8 +276,8 @@ pixi run -e env-bakta download-bakta-db
 pixi run -e env-bakta download-bakta-db
 ```
 
-> **Run once only** — re-running downloads the entire database again
-> unnecessarily. See section 6 for why Bakta requires an explicit download.
+> **Needed only once.** If you run it again, it finds the database and stops.
+> See section 6 for why Bakta requires an explicit download.
 
 ---
 
