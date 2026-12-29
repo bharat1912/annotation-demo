@@ -20,7 +20,7 @@
 # Run from inside the annotation-demo/ directory only.
 # Each directory with a pixi.toml is an independent pixi project.
 # ============================================================================
-[project]
+[workspace]
 name = "annotation-demo"
 version = "0.1.0"
 description = "Proof-of-concept: four isolated bioinformatics environments in one pixi.toml — NCBI Datasets, Prokka, Bakta, Snakemake"
@@ -39,8 +39,8 @@ download-genome = { cmd = "datasets download genome accession GCF_000005845.2 --
 # Python 3.10 + Prokka 1.15.6 confirmed working (taxonomy_bundle env-pan)
 #
 # SYMLINK DATABASE PATTERN:
-# prokka --setupdb indexes into databases/prokka/ via the --dbdir flag.
-# A symlink then replaces .pixi/envs/env-prokka/db/ with a pointer to
+# scripts/setup_prokka_db.sh copies Prokka's bundled, ready-indexed database
+# into databases/prokka/. A symlink then replaces .pixi/envs/env-prokka/db/ with a pointer to
 # databases/prokka/ — so prokka finds its database automatically on every
 # run without any --dbdir flag.
 #
@@ -52,7 +52,7 @@ python = "3.10.*"
 prokka = "==1.15.6"
 
 [feature.prokka-stack.tasks]
-download-prokka-db = { cmd = "rm -rf databases/prokka && mkdir -p databases/prokka && cp -r $PIXI_PROJECT_ROOT/.pixi/envs/env-prokka/db/* databases/prokka/ && rm -rf $PIXI_PROJECT_ROOT/.pixi/envs/env-prokka/db && ln -sfn $PIXI_PROJECT_ROOT/databases/prokka $PIXI_PROJECT_ROOT/.pixi/envs/env-prokka/db && echo 'Prokka database ready at databases/prokka/ and linked to environment'", description = "Copy bundled Prokka database to databases/prokka/ and link to environment (once per machine)" }
+download-prokka-db = { cmd = "bash scripts/setup_prokka_db.sh", description = "Copy bundled Prokka database to databases/prokka/ and link to environment (safe to repeat)" }
 run-prokka = { cmd = "prokka ecoli_k12.fna --outdir results/prokka --prefix ecoli_k12 --cpus 4 --force", description = "Annotate E. coli genome with Prokka" }
 
 # ── BAKTA environment ─────────────────────────────────────────────────────────
