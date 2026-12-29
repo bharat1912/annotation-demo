@@ -85,7 +85,7 @@ BAKTA_DB = "$PIXI_PROJECT_ROOT/databases/bakta/db-light"
 
 [feature.bakta-stack.tasks]
 download-bakta-db = { cmd = "bash scripts/download_bakta_db.sh", description = "Download Bakta light database to databases/bakta/ (1.34 GB, checks disk space first)" }
-run-bakta = { cmd = "mkdir -p results/bakta && bakta --db databases/bakta/db-light --output results/bakta --prefix ecoli_k12 --compliant --force ecoli_k12.fna", description = "Annotate E. coli genome with Bakta (NCBI-compliant output)" }
+run-bakta = { cmd = "mkdir -p results/bakta && bakta --db databases/bakta/db-light --output results/bakta --prefix ecoli_k12 --compliant --keep-contig-headers --force ecoli_k12.fna", description = "Annotate E. coli genome with Bakta (NCBI-compliant output)" }
 
 # ── SNAKEMAKE environment ─────────────────────────────────────────────────────
 # Python 3.12 + Snakemake 9.16.2 confirmed working (taxonomy_bundle env-b)

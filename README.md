@@ -333,7 +333,7 @@ ls -lh results/prokka/
 ```bash
 # Annotates ecoli_k12.fna using databases/bakta/db-light/
 # BAKTA_DB is set automatically by pixi before this command runs
-# Takes approximately 2 minutes
+# Takes from about 2 minutes to 8 minutes (8 on the 2 cores of a codespace)
 pixi run -e env-bakta run-bakta
 ```
 
