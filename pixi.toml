@@ -50,6 +50,9 @@ download-genome = { cmd = "datasets download genome accession GCF_000005845.2 --
 [feature.prokka-stack.dependencies]
 python = "3.10.*"
 prokka = "==1.15.6"
+# barrnap finds rRNA genes for Prokka. The 1.10.5 package is missing its search
+# models, so Prokka reports "Found 0 rRNAs". Do not go back to 1.10.5.
+barrnap = "==1.10.6"
 
 [feature.prokka-stack.tasks]
 download-prokka-db = { cmd = "bash scripts/setup_prokka_db.sh", description = "Copy bundled Prokka database to databases/prokka/ and link to environment (safe to repeat)" }

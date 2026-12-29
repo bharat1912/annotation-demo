@@ -20,6 +20,10 @@ pixi run -e env-datasets download-genome
 pixi run -e env-prokka run-prokka
 ```
 
+The second command took 7 to 8 minutes when tested in a codespace. It prints a
+lot of technical text and may seem to stop for several minutes. That is normal.
+It has finished when you see `Annotation finished successfully`.
+
 4. Open `results/prokka/ecoli_k12.tsv`. There is one row for each gene, with its
    name, length and product. Look up a gene you know, such as *lacZ*.
 
@@ -317,6 +321,7 @@ ls -lh results/bakta/
 
 ```bash
 # View annotation summaries
+# E. coli K-12 has 22 ribosomal RNA genes, so expect "rRNA: 22" from Prokka
 cat results/prokka/ecoli_k12.txt
 cat results/bakta/ecoli_k12.txt
 
@@ -358,10 +363,11 @@ standards — it adds gene features for each CDS, ignores contigs under
 without `--compliant` deliberately, to highlight the difference between
 a fast research annotation and an NCBI-ready submission.
 
-The small difference in CDS count between Prokka (4315) and Bakta (4295) is
-not caused by this flag. It comes from how each tool predicts and filters
-genes. In a test on *E. coli* O157:H7 Sakai, Prokka 1.15.6 reported the same
-5381 CDS at the same positions with and without `--compliant`.
+Prokka and Bakta report slightly different CDS counts for this genome (about
+4,300 each). This flag is not the cause: in a test on *E. coli* O157:H7 Sakai,
+Prokka 1.15.6 reported the same CDS at the same positions with and without
+`--compliant`. The difference comes from how each tool predicts and filters
+genes.
 
 If you need NCBI-compliant Prokka output, add `--compliant --centre YOUR_CENTRE`
 to the `run-prokka` task in `pixi.toml`. For final genome submissions,

@@ -193,8 +193,7 @@ environments:
       - conda: https://conda.anaconda.org/conda-forge/noarch/archspec-0.2.5-pyhd8ed1ab_0.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/argtable2-2.13-hd590300_1004.conda
       - conda: https://conda.anaconda.org/conda-forge/linux-64/aria2-1.37.0-h347180d_1.conda
-      - conda: https://conda.anaconda.org/bioconda/noarch/barrnap-1.10.5-hdfd78af_0.conda
-      - conda: https://conda.anaconda.org/conda-forge/linux-64/bats-core-1.13.0-ha770c72_0.conda
+      - conda: https://conda.anaconda.org/bioconda/noarch/barrnap-1.10.6-pl5321hdfd78af_0.conda
       - conda: https://conda.anaconda.org/bioconda/linux-64/bedtools-2.31.1-hf5e1c6e_2.tar.bz2
       - conda: https://conda.anaconda.org/bioconda/linux-64/blast-2.16.0-hc155240_3.tar.bz2
       - conda: https://conda.anaconda.org/bioconda/linux-64/blast-legacy-2.2.26-hf7ff83a_5.tar.bz2
@@ -789,19 +788,19 @@ packages:
   license_family: GPL3
   size: 106193
   timestamp: 1769712005842
-- conda: https://conda.anaconda.org/bioconda/noarch/barrnap-1.10.5-hdfd78af_0.conda
-  sha256: 1d4ac51aedf9d324a2158217257c34aad11e9c6d82f2056ada8279f2ed947469
-  md5: a03a98eab6a3e7043f6c3b0ad01b3ee9
+- conda: https://conda.anaconda.org/bioconda/noarch/barrnap-1.10.6-pl5321hdfd78af_0.conda
+  sha256: 342f2f482a5460a40b1546f07cb699279a729c6f4c73570376f0773c6a499ba5
+  md5: 1469750bb8fdb9c1af7a5cb543be0144
   depends:
   - any2fasta >=0.6.0
   - aragorn
-  - bats-core
   - bedtools
   - diamond
   - infernal >=1.1.2
   - make
   - mmseqs2
   - perl >=5.32
+  - perl >=5.32.1,<6.0a0 *_perl5
   - perl-file-which
   - perl-list-moreutils
   - perl-path-tiny
@@ -812,15 +811,11 @@ packages:
   - ziggypep
   license: GPLv3
   license_family: GPL
-  size: 35128247
-  timestamp: 1775972686762
-- conda: https://conda.anaconda.org/conda-forge/linux-64/bats-core-1.13.0-ha770c72_0.conda
-  sha256: fab4ddcbe6769acf4c2e28e474cb40d1d7dc17c78fef9c248230ed4dbb7fea96
-  md5: 09b12d1a94df246266ab95a7a2fe9d35
-  license: MIT
-  license_family: MIT
-  size: 48710
-  timestamp: 1762537439832
+  run_exports:
+    weak:
+    - barrnap >=1.10.6,<2.0a0
+  size: 274174034
+  timestamp: 1776709849004
 - conda: https://conda.anaconda.org/bioconda/linux-64/bedtools-2.31.1-hf5e1c6e_2.tar.bz2
   sha256: bb257aa49d4039bd24363d0d5d2948bfb4ae6de2245fe706b1152bfc2229da3f
   md5: 55aacbd977c83d6d4849c91310ef48c5
