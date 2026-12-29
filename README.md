@@ -61,7 +61,7 @@ want to work with your own genomes, move to your own computer.
 - say which folder you are in
 - find the results table and look up a gene
 
-**You need:** Linux, about 10 GB of free disk and an internet connection.
+**You need:** Linux, about 15 GB of free disk and an internet connection.
 Tested on Ubuntu 24.04. Other Linux systems (64-bit Intel/AMD) should also work.
 macOS is not supported directly; use the browser version above.
 
@@ -259,8 +259,10 @@ ls -l .pixi/envs/env-prokka/db    # should point to databases/prokka
 
 **Bakta database:**
 
-The Bakta database (~1.34 GB) takes approximately 70 minutes on a standard
-connection. Run in tmux so it survives disconnects:
+The Bakta database is a 1.34 GB download. Allow between 10 minutes and over an
+hour, depending on your connection (11.5 minutes in a codespace). It needs 6 GB
+of free disk while it is unpacked. The command checks this first, and is safe to
+run again if it stops halfway.
 
 ```bash
 # Option 1 — with tmux (recommended for long downloads)
@@ -519,7 +521,7 @@ and everything it installed disappears with it.
 | All other databases | n/a | 17 more env vars set via `[activation.env]` |
 | Snakemake pipelines | 1 demo pipeline (3 rules) | 4 production pipelines (50+ rules) |
 | Install time | ~5 minutes | ~30-60 minutes |
-| Disk space | ~10 GB | ~1.5 TB |
+| Disk space | ~15 GB | ~1.5 TB |
 | Python versions | 3.10, 3.12 | 3.9, 3.10, 3.11, 3.12 (different per environment) |
 | RAM requirement | 4 GB sufficient | Up to 320 GB for GTDB-Tk pplacer step |
 
@@ -578,7 +580,7 @@ Bakta was deliberately designed this way for scientific reproducibility.
 The database is large, actively maintained, and versioned. By downloading
 it explicitly, you always know which database version produced your
 annotation results — a requirement for publication. The Snakemake pipeline
-cannot download it automatically because that would repeat a 70-minute
+cannot download it automatically because that would repeat a long
 download for every pipeline run.
 
 Prokka bundles a smaller database with its conda install. `--setupdb`

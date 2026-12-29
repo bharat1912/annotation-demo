@@ -74,7 +74,7 @@ annotate = { cmd = "python scripts/annotate.py", description = "Annotate with Pr
 # Bakta was deliberately designed to require an explicit database download —
 # enforces reproducibility by tying annotation results to a known database
 # version. The Snakemake pipeline requires this database to be present before
-# running — it cannot download it automatically without repeating a 70-minute
+# running — it cannot download it automatically without repeating a long
 # download for every pipeline run.
 [feature.bakta-stack.dependencies]
 python = "3.12.*"
@@ -84,7 +84,7 @@ bakta = ">=1.12.0"
 BAKTA_DB = "$PIXI_PROJECT_ROOT/databases/bakta/db-light"
 
 [feature.bakta-stack.tasks]
-download-bakta-db = { cmd = "mkdir -p databases/bakta && bakta_db download --type light --output databases/bakta", description = "Download Bakta light database to databases/bakta/ (~1.34 GB — once per machine)" }
+download-bakta-db = { cmd = "bash scripts/download_bakta_db.sh", description = "Download Bakta light database to databases/bakta/ (1.34 GB, checks disk space first)" }
 run-bakta = { cmd = "mkdir -p results/bakta && bakta --db databases/bakta/db-light --output results/bakta --prefix ecoli_k12 --compliant --force ecoli_k12.fna", description = "Annotate E. coli genome with Bakta (NCBI-compliant output)" }
 
 # ── SNAKEMAKE environment ─────────────────────────────────────────────────────
