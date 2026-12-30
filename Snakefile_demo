@@ -92,6 +92,7 @@ rule run_bakta:
             --output results/bakta \
             --prefix ecoli_k12 \
             --compliant \
+            --keep-contig-headers \
             --force \
             --threads {threads} \
             {input}

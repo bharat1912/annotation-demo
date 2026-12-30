@@ -1,5 +1,85 @@
 # annotation-demo — A minimal pixi proof-of-concept for biologists
 
+## Start here — annotate a genome in your web browser
+
+You know the biology. This gets you to the tools. Nothing is installed on your
+own computer, so it works from Windows, Mac or Linux.
+
+You need a web browser and a free GitHub account.
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/bharat1912/annotation-demo?quickstart=1)
+
+1. Click the button above and sign in to GitHub. Then click the green button to
+   create your own codespace. Keep the settings as they are.
+2. Wait for the setup to finish. It takes a few minutes the first time.
+3. Open a new terminal (menu > Terminal > New Terminal) and run these two commands:
+
+```bash
+# Download the genome of E. coli K-12
+pixi run -e env-datasets download-genome
+
+# Find and name its genes
+pixi run -e env-prokka annotate
+```
+
+The second command takes about 8 minutes in a codespace. It shows five steps in
+plain words, then checks the result. It looks like this (numbers will vary):
+
+```text
+[1 of 5] Reading the genome
+[2 of 5] Finding RNA genes
+[3 of 5] Finding protein genes
+[4 of 5] Naming the protein genes. This is the longest step.
+         Still working. 1 min so far.
+[5 of 5] Writing the results
+
+Quick checks
+  OK     rRNA genes found: 22
+```
+
+You will see the same steps if you later run the demo on your own computer.
+A yellow line that starts with `WARN the lock file` is harmless.
+
+4. Open `results/prokka/ecoli_k12.tsv`. There is one row for each gene, with its
+   name, length and product. Look up a gene you know, such as *lacZ*.
+
+**Coming back another day?** Click the same button. It offers to resume the
+codespace you already have, with your files still there.
+
+**Finished?** Delete the codespace at https://github.com/codespaces so that it does
+not use up your free monthly allowance. That page lists only your own codespaces,
+so it is empty until you create one.
+
+## Are you ready to use your own Linux computer?
+
+You have annotated a genome in the browser and looked at the results. When you
+want to work with your own genomes, move to your own computer.
+
+**You are ready if you can:**
+
+- open a terminal and run a command
+- say which folder you are in
+- find the results table and look up a gene
+
+**You need:** Linux, about 15 GB of free disk and an internet connection.
+Tested on Ubuntu 24.04. Other Linux systems (64-bit Intel/AMD) should also work.
+macOS is not supported directly; use the browser version above.
+
+### Using Windows?
+
+Windows can run Ubuntu alongside your usual programs. Nothing is replaced.
+You need Windows 11, or Windows 10 version 2004 or later.
+
+1. Right-click PowerShell and choose "Run as administrator".
+2. Type `wsl --install` and press Enter.
+3. Restart the computer, open Ubuntu, and choose a username and password.
+
+Use the Ubuntu window for every command below.
+
+Then continue with sections 2 and 3.
+
+---
+
 ## 1. Purpose
 
 This repository is a minimal, self-contained demonstration of the principles
@@ -30,6 +110,14 @@ annotation tools, and two databases on a single well-characterised genome.
 ---
 
 ## 2. Prerequisites
+
+On Ubuntu with administrator access, this line installs everything except Pixi:
+
+```bash
+sudo apt update && sudo apt install -y git curl unzip tmux
+```
+
+`unzip` is needed to unpack the genome download.
 
 These tools must be present before you begin. Check each one first —
 on most Ubuntu systems git and tmux are already installed.
@@ -115,6 +203,7 @@ demarcation.
 
 ```bash
 # Go to your software directory — alongside taxonomy_bundle, not inside it
+mkdir -p ~/software
 cd ~/software
 
 # Clone annotation-demo into its own directory
@@ -161,16 +250,19 @@ the vault architecture in taxonomy_bundle.
 pixi run -e env-prokka download-prokka-db
 ```
 
-Takes approximately 2-3 minutes. Verify:
+This copies the database that came with Prokka, so it takes only seconds and
+is safe to run again. Verify that the link is in place:
 
 ```bash
-pixi run -e env-prokka prokka --listdb
+ls -l .pixi/envs/env-prokka/db    # should point to databases/prokka
 ```
 
 **Bakta database:**
 
-The Bakta database (~1.34 GB) takes approximately 70 minutes on a standard
-connection. Run in tmux so it survives disconnects:
+The Bakta database is a 1.34 GB download. Allow between 10 minutes and over an
+hour, depending on your connection (11.5 minutes in a codespace). It needs 6 GB
+of free disk while it is unpacked. The command checks this first, and is safe to
+run again if it stops halfway.
 
 ```bash
 # Option 1 — with tmux (recommended for long downloads)
@@ -184,8 +276,8 @@ pixi run -e env-bakta download-bakta-db
 pixi run -e env-bakta download-bakta-db
 ```
 
-> **Run once only** — re-running downloads the entire database again
-> unnecessarily. See section 6 for why Bakta requires an explicit download.
+> **Needed only once.** If you run it again, it finds the database and stops.
+> See section 6 for why Bakta requires an explicit download.
 
 ---
 
@@ -224,9 +316,12 @@ ls -lh ecoli_k12.fna
 ```bash
 # Annotates ecoli_k12.fna using databases/prokka/
 # Prokka finds its database automatically via symlink — no --dbdir flag needed
-# Takes approximately 30 seconds
+# Takes from under a minute to several minutes, depending on your CPU cores
 pixi run -e env-prokka run-prokka
 ```
+
+This shows Prokka's full technical output. To see only the main steps, use
+`pixi run -e env-prokka annotate` instead. Both give the same results.
 
 Verify:
 ```bash
@@ -238,7 +333,7 @@ ls -lh results/prokka/
 ```bash
 # Annotates ecoli_k12.fna using databases/bakta/db-light/
 # BAKTA_DB is set automatically by pixi before this command runs
-# Takes approximately 2 minutes
+# Takes from about 2 minutes to 8 minutes (8 on the 2 cores of a codespace)
 pixi run -e env-bakta run-bakta
 ```
 
@@ -251,6 +346,7 @@ ls -lh results/bakta/
 
 ```bash
 # View annotation summaries
+# E. coli K-12 has 22 ribosomal RNA genes, so expect "rRNA: 22" from Prokka
 cat results/prokka/ecoli_k12.txt
 cat results/bakta/ecoli_k12.txt
 
@@ -290,9 +386,13 @@ Prokka supports a `--compliant` flag that enforces NCBI submission
 standards — it adds gene features for each CDS, ignores contigs under
 200 bp, and requires a sequencing centre ID. This demo runs Prokka
 without `--compliant` deliberately, to highlight the difference between
-a fast research annotation and an NCBI-ready submission. The small
-difference in CDS count between Prokka (4315) and Bakta (4295) partly
-reflects this.
+a fast research annotation and an NCBI-ready submission.
+
+Prokka and Bakta report slightly different CDS counts for this genome (about
+4,300 each). This flag is not the cause: in a test on *E. coli* O157:H7 Sakai,
+Prokka 1.15.6 reported the same CDS at the same positions with and without
+`--compliant`. The difference comes from how each tool predicts and filters
+genes.
 
 If you need NCBI-compliant Prokka output, add `--compliant --centre YOUR_CENTRE`
 to the `run-prokka` task in `pixi.toml`. For final genome submissions,
@@ -415,13 +515,13 @@ and everything it installed disappears with it.
 | Purpose | Learn pixi concepts with a minimal working example | Full production pipeline for microbial genomics research |
 | Environments | 4 | 17 |
 | Tools | NCBI Datasets, Prokka, Bakta, Snakemake | 60+ tools across assembly, taxonomy, pangenomics, comparative genomics, trait prediction |
-| Databases | 2 in `databases/` (~1.5 GB total) | 19 in `$EXTERNAL_VAULT` (~1.2 TB total) |
+| Databases | 2 in `databases/` (~5 GB unpacked) | 19 in `$EXTERNAL_VAULT` (~1.2 TB total) |
 | Prokka database | symlink: `.pixi/envs/env-prokka/db/ → databases/prokka/` | symlink: `.pixi/envs/env-pan/db/ → $EXTERNAL_VAULT/prokka_db/` |
 | Bakta database | `BAKTA_DB` via `[activation.env]` pointing to `databases/bakta/db-light` | `BAKTA_DB` via `[activation.env]` pointing to `db_link/bakta` |
 | All other databases | n/a | 17 more env vars set via `[activation.env]` |
 | Snakemake pipelines | 1 demo pipeline (3 rules) | 4 production pipelines (50+ rules) |
 | Install time | ~5 minutes | ~30-60 minutes |
-| Disk space | ~3 GB | ~1.5 TB |
+| Disk space | ~15 GB | ~1.5 TB |
 | Python versions | 3.10, 3.12 | 3.9, 3.10, 3.11, 3.12 (different per environment) |
 | RAM requirement | 4 GB sufficient | Up to 320 GB for GTDB-Tk pplacer step |
 
@@ -449,7 +549,7 @@ Two patterns handle database paths in both projects:
 
 **Pattern 1 — Symlink (Prokka)**
 
-`download-prokka-db` indexes the database into `databases/prokka/` then
+`download-prokka-db` copies the database into `databases/prokka/` then
 replaces `.pixi/envs/env-prokka/db/` with a symlink:
 
 ```
@@ -480,7 +580,7 @@ Bakta was deliberately designed this way for scientific reproducibility.
 The database is large, actively maintained, and versioned. By downloading
 it explicitly, you always know which database version produced your
 annotation results — a requirement for publication. The Snakemake pipeline
-cannot download it automatically because that would repeat a 70-minute
+cannot download it automatically because that would repeat a long
 download for every pipeline run.
 
 Prokka bundles a smaller database with its conda install. `--setupdb`
@@ -565,6 +665,39 @@ and define a download task in `[feature.X.tasks]`.
   using `pixi run -e <env>` inside shell rules.
 - **Directory demarcation** — each pixi project is self-contained.
   Multiple projects coexist without interference.
+
+---
+
+## Known issue: Prokka results with no rRNA genes
+
+**In short:** if a Prokka summary has no `rRNA` line, check the version of
+`barrnap`. Every bacterium has rRNA genes, so none means that something failed.
+
+Prokka uses a helper program, `barrnap`, to find rRNA genes. The Bioconda package
+of `barrnap` 1.10.5 was published without its search models. Prokka then reports
+`Found 0 rRNAs`, but still ends with `Annotation finished successfully`.
+
+Results for *E. coli* K-12 with this demo (Prokka 1.15.6, December 2026):
+
+| | barrnap 1.10.5 | barrnap 1.10.6 |
+|---|---|---|
+| rRNA | 0 | 22 |
+| CDS | 4315 | 4305 |
+| tRNA | 88 | 88 |
+| tmRNA | 1 | 1 |
+
+The ten extra CDS were false. Prokka removes predicted proteins that overlap rRNA
+genes, and it could not do so when the rRNA genes were missing.
+
+**Fix:** this project pins `barrnap` 1.10.6 in `pixi.toml`. If you copied the
+project earlier, run `git pull` and then run Prokka again.
+
+**Check older Prokka results:** this lists the rRNA count in every Prokka log
+under the current folder. Annotate again any genome that shows 0.
+
+```bash
+grep -r --include="*.log" "Found .* rRNAs" .
+```
 
 ---
 
